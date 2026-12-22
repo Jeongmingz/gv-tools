@@ -15,6 +15,11 @@ const NAV_ITEMS = [
     badge: "데이터",
   },
   {
+    name: "일양 출고 통합",
+    href: "/ilyang",
+    badge: "물류",
+  },
+  {
     name: "시리얼 매칭",
     href: "/serial",
     badge: "업무",
@@ -26,7 +31,7 @@ export default function Navbar() {
 
   return (
     <nav className="w-full border-b border-slate-200/80 bg-white/80 backdrop-blur sticky top-0 z-30">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-3">
           <Link
             href="/webp"
@@ -39,14 +44,14 @@ export default function Navbar() {
           </Link>
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex flex-wrap items-center gap-1 sm:gap-2">
           {NAV_ITEMS.map((item) => {
             const isActive = pathname.startsWith(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-medium transition ${
+                className={`relative flex items-center gap-1.5 rounded-xl px-1.5 py-1.5 text-xs sm:px-3 sm:text-sm font-medium transition ${
                   isActive
                     ? "bg-slate-900 text-white shadow-sm"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
