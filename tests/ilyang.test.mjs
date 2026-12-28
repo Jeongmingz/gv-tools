@@ -26,21 +26,21 @@ test("GV수입과 DJI 출고 품목을 한 시트로 내보내고 값과 빈 열
   const output = XLSX.read(bytes);
   assert.deepEqual(output.SheetNames, ["Worksheet"]);
   const sheet = output.Sheets.Worksheet;
-  assert.equal(sheet["!autofilter"].ref, "A1:X5");
+  assert.equal(sheet["!ref"], "A1:H5");
+  assert.equal(sheet["!autofilter"].ref, "A1:H5");
   const [header, ...data] = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: null });
-  assert.equal(header.length, 24);
-  assert.equal(header[23], "결제예정일");
+  assert.deepEqual(header, ["순번", "판매처", "주문번호", "수령인", "제품명", "수량", "휴대전화", "주소"]);
   for (const [i, row] of data.entries()) {
     assert.deepEqual(row, [
-      i + 1, i < 2 ? "김해" : "(DJI)광교", null, null, "담당자",
-      i % 2 ? "상품 C" : "상품 A", null, i % 2 ? 3 : 2, null,
-      "010-0000-1111", "010-0000-1111", null, "(01234) 테스트 주소  ", ...Array(11).fill(null),
+      i + 1, i < 2 ? "김해" : "(DJI)광교", null, "담당자",
+      i % 2 ? "상품 C" : "상품 A", i % 2 ? 3 : 2,
+      "010-0000-1111", "(01234) 테스트 주소  ",
     ]);
   }
   assert.equal(shipmentRows(stores.slice(1))[0][0], 1);
 });
 
-test("줄바꿈을 공백으로 바꾸고 판매처가 바뀌는 첫 행만 A부터 X까지 강조한다", async () => {
+test("줄바꿈을 공백으로 바꾸고 판매처가 바뀌는 첫 행만 A부터 H까지 강조한다", async () => {
   const book = XLSX.utils.book_new();
   const sheet = source();
   sheet.H5.v = "\r\n주소 1 _x000D_\n 주소 2\r주소 3\n";
@@ -53,11 +53,12 @@ test("줄바꿈을 공백으로 바꾸고 판매처가 바뀌는 첫 행만 A부
   const result = new ExcelJS.Workbook();
   await result.xlsx.load(await shipmentWorkbook(rows));
   const output = result.getWorksheet("Worksheet");
-  assert.equal(output.getCell("F2").value, "상품 상세");
-  assert.equal(output.getCell("M2").value, "주소 1 주소 2 주소 3");
+  assert.equal(output.columnCount, 8);
+  assert.equal(output.getCell("E2").value, "상품 상세");
+  assert.equal(output.getCell("H2").value, "주소 1 주소 2 주소 3");
   for (let r = 1; r <= 7; r++) {
     const first = r === 2 || r === 6;
-    for (let c = 1; c <= 24; c++) {
+    for (let c = 1; c <= 8; c++) {
       const cell = output.getCell(r, c);
       assert.equal(Boolean(cell.font?.bold), first);
       assert.equal(cell.fill?.fgColor?.argb === "FFFFFF00", first);

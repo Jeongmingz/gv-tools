@@ -1,11 +1,6 @@
 import * as XLSX from "xlsx";
 
-export const HEADERS = [
-  "순번", "판매처", "주문번호", "주문인", "수령인", "제품명", "옵션", "수량",
-  "공급단가", "일반전화", "휴대전화", "우편번호", "주소", "요구사항", "입금방식",
-  "금액합계", "배송방식", "배송료", "회수방식", "회수예정일", "회수수량",
-  "회수창고", "출고예정일", "결제예정일",
-];
+export const HEADERS = ["순번", "판매처", "주문번호", "수령인", "제품명", "수량", "휴대전화", "주소"];
 
 export type Store = {
   source: string;
@@ -101,8 +96,7 @@ export function shipmentRows(stores: Store[]) {
   return stores.flatMap(store => {
     const [name, recipient, phone, address] = [store.sheet, store.recipient, store.phone, store.address].map(singleLine);
     return store.items.map(({ product, quantity }) => [
-      ++sequence, name, null, null, recipient, singleLine(product), null, quantity,
-      null, phone, phone, null, address,
+      ++sequence, name, null, recipient, singleLine(product), quantity, phone, address,
     ]);
   });
 }
@@ -120,8 +114,7 @@ export async function shipmentWorkbook(rows: ShipmentRows) {
   const sheet = workbook.addWorksheet("Worksheet", {
     views: [{ state: "frozen", ySplit: 1 }],
   });
-  const widths = [9, 24, 30, 26, 14, 68, 10, 9, 14, 18, 18, 14, 76,
-    20, 20, 20, 20, 12, 14, 16, 14, 20, 20, 20];
+  const widths = [9, 24, 30, 14, 68, 9, 18, 76];
   sheet.addRow(HEADERS);
   rows.forEach((values, index) => {
     const row = sheet.addRow(values);
@@ -140,6 +133,6 @@ export async function shipmentWorkbook(rows: ShipmentRows) {
     }
   });
   widths.forEach((width, i) => { sheet.getColumn(i + 1).width = Math.min(255, width); });
-  sheet.autoFilter = `A1:X${rows.length + 1}`;
+  sheet.autoFilter = `A1:${XLSX.utils.encode_col(HEADERS.length - 1)}${rows.length + 1}`;
   return workbook.xlsx.writeBuffer();
 }

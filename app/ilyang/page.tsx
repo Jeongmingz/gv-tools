@@ -13,7 +13,7 @@ type Batch = {
   excluded: number;
 };
 
-const previewColumns = [0, 1, 4, 5, 7, 9, 10, 12];
+const quantityColumn = HEADERS.indexOf("수량");
 const primary = "rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50";
 
 async function readFiles(files: File[]): Promise<Batch> {
@@ -60,7 +60,7 @@ export default function IlyangPage() {
   const selected = batch?.stores.filter(store => store.selected) ?? [];
   const missing = selected.find(store => !store.recipient.trim() || !store.phone.trim() || !store.address.trim());
   const rows = shipmentRows(selected);
-  const units = rows.reduce((total, row) => total + Number(row[7]), 0);
+  const units = rows.reduce((total, row) => total + Number(row[quantityColumn]), 0);
   const pageSize = 20;
   const pages = Math.ceil(rows.length / pageSize);
 
@@ -117,7 +117,7 @@ export default function IlyangPage() {
               {[
                 ["판매처와 배송지", "시트명을 판매처로 사용하고 매니저 또는 점장, 핸드폰번호, 주소를 가져옵니다."],
                 ["제품명과 수량", "B열의 품목과 ‘출고수량’ 열을 연결합니다. 합계와 수량이 0이거나 빈 품목은 제외합니다."],
-                ["일양 등록 양식", "24개 열을 유지하고 순번은 1부터 매깁니다. 주문번호와 주문인은 비워 둡니다."],
+                ["일양 등록 양식", "순번부터 주소까지 8개 열로 저장합니다. 순번은 1부터 매기고 주문번호는 비워 둡니다."],
               ].map(([title, detail]) => (
                 <div key={title} className="rounded-2xl border border-slate-200 bg-white p-5">
                   <h2 className="mb-1 font-bold text-slate-900">{title}</h2>{detail}
@@ -167,18 +167,17 @@ export default function IlyangPage() {
                 <div className="overflow-auto">
                   <table className="w-full whitespace-nowrap text-left text-sm">
                     <thead className="bg-slate-100 text-slate-600">
-                      <tr>{previewColumns.map(i => <th className="px-4 py-3" key={i}>{HEADERS[i]}</th>)}</tr>
+                      <tr>{HEADERS.map(header => <th className="px-4 py-3" key={header}>{header}</th>)}</tr>
                     </thead>
                     <tbody>
                       {rows.slice(page * pageSize, (page + 1) * pageSize).map((row, i) => (
                         <tr key={row[0]} className={startsSeller(rows, page * pageSize + i) ? "bg-[#ffff00] font-bold" : "border-t border-slate-100 hover:bg-slate-50"}>
-                          {previewColumns.map(i => <td key={i} className="px-4 py-3">{row[i]}</td>)}
+                          {HEADERS.map((header, i) => <td key={header} className="px-4 py-3">{row[i]}</td>)}
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-                <p className="p-4 text-xs text-slate-500">값이 있는 8개 열만 표시합니다. 다운로드 파일에는 주문번호와 주문인을 포함한 24개 열이 모두 들어갑니다.</p>
               </section>
             )}
           </>
