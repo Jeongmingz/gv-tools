@@ -48,10 +48,10 @@ export async function openPdf(file: File, signal: AbortSignal) {
   return task.promise;
 }
 
-export function renderPage(page: PDFPageProxy, canvas: HTMLCanvasElement) {
+export function renderPage(page: PDFPageProxy, canvas: HTMLCanvasElement, thumbnail = false) {
   const size = page.getViewport({ scale: 1 });
   const scale = Math.min(
-    2.5,
+    thumbnail ? 240 / Math.max(size.width, size.height) : 2.5,
     8192 / Math.max(size.width, size.height),
     Math.sqrt(10_000_000 / (size.width * size.height)),
   );
