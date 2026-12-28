@@ -24,6 +24,11 @@ const NAV_ITEMS = [
     href: "/serial",
     badge: "업무",
   },
+  {
+    name: "PDF 마스킹",
+    href: "/pdf-mask",
+    badge: "문서",
+  },
 ];
 
 export default function Navbar() {
