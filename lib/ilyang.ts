@@ -57,15 +57,23 @@ export function parseShipment(book: XLSX.WorkBook, source: string): Shipment {
     const rows = new Set<number>();
     for (const key of keys) {
       const { r, c } = XLSX.utils.decode_cell(key);
-      if (r >= headerRow && (c === 1 || c === quantityIndex)) rows.add(r + 1);
+      if (r < headerRow || (c !== 1 && c !== quantityIndex)) continue;
+      const cell: XLSX.CellObject = sheet[key];
+      if (cell.f || String(cell.v ?? "").trim()) rows.add(r + 1);
     }
-    for (const row of [...rows].sort((a, b) => a - b)) {
+    const orderedRows = [...rows].sort((a, b) => a - b);
+    const lastRow = orderedRows.at(-1);
+    for (const row of orderedRows) {
       const product = text(sheet, "B" + row);
       const hasProduct = !!product.trim();
       const cell: XLSX.CellObject | undefined = sheet[quantityColumn + row];
       if (/^(총계|합계|소계|총합계)$/.test(product.replace(/\s/g, "")) ||
           (!hasProduct && /^SUM\s*\(/i.test(cell?.f ?? ""))) continue;
       const quantity = Number(cell?.v ?? 0);
+      const productCell: XLSX.CellObject | undefined = sheet["B" + row];
+      if (row === lastRow && !hasProduct && productCell?.t !== "e" && !productCell?.f &&
+          (cell?.t === "n" || cell?.t === "s") && quantity > 0 &&
+          quantity === items.reduce((sum, item) => sum + item.quantity, 0)) continue;
       if (cell?.t === "e" || (cell?.f && cell.v == null) || !Number.isSafeInteger(quantity) ||
           quantity < 0 || cell?.t === "b" || (quantity > 0 && !hasProduct)) {
         throw new Error(`${label} · ${row}행의 품목과 출고수량을 확인해 주세요.`);

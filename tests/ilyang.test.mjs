@@ -82,6 +82,37 @@ test("빈 시트, 재고표, 수량 제목이 없거나 출고할 품목이 없�
   assert.equal(skipped.length, 4);
 });
 
+test("마지막 품목이 비고 앞선 출고수량 합계와 일치하는 숫자 행만 제외한다", () => {
+  const book = XLSX.utils.book_new();
+  const sheet = source();
+  sheet.G11 = { t: "n", v: 5 };
+  sheet.B12 = { t: "s", v: " " };
+  sheet["!ref"] = "A1:J20";
+  XLSX.utils.book_append_sheet(book, sheet, "천안");
+  const second = source({ column: "C" });
+  second.C11 = { t: "n", v: 5 };
+  second.B11 = { t: "s", v: "상품 D" };
+  XLSX.utils.book_append_sheet(book, second, "하남");
+
+  const { stores, excluded } = parseShipment(book, "test.xlsx");
+  assert.deepEqual(stores.map(store => store.items.map(item => item.quantity)), [[2, 3], [2, 3, 5]]);
+  assert.equal(excluded, 2);
+});
+
+test("합계 불일치, 중간 행의 품목 누락, 품목 셀 오류는 합계로 처리하지 않는다", () => {
+  const book = XLSX.utils.book_new();
+  const sheet = source();
+  XLSX.utils.book_append_sheet(book, sheet, "천안");
+  sheet.G11 = { t: "n", v: 6 };
+  assert.throws(() => parseShipment(book, "test.xlsx"), /천안 · 11행/);
+  sheet.G11 = { t: "n", v: 5 };
+  sheet.B11 = { t: "e", v: 23 };
+  assert.throws(() => parseShipment(book, "test.xlsx"), /천안 · 11행/);
+  delete sheet.B9;
+  sheet.G9 = { t: "n", v: 2 };
+  assert.throws(() => parseShipment(book, "test.xlsx"), /천안 · 9행/);
+});
+
 test("잘못된 수량이 있으면 원본 시트와 행을 알려 준다", () => {
   const book = XLSX.utils.book_new();
   const sheet = source();
